@@ -82,9 +82,12 @@ function read(){
     return {day:today,answers:validAnswers.filter((a,i)=>a&&a.id===set[i]&&goodId(a.answer)),miss:list(s.miss),seen:list(s.seen)};
   }catch(e){if(!(e instanceof SyntaxError))storageFailed();return fallback;}
 }
-let state=read(), mode='today', index=state.answers.length, selected=null, transcript=false, reviewSet=[], reviewCorrect=0, audioToken=0;
+let state=read(), mode='today', index=state.answers.length, selected=null, transcript=false, reviewSet=[], reviewCorrect=0, audioToken=0, currentAudio=null;
 function save(){if(!storageOK)return;try{localStorage.setItem(key,JSON.stringify(state));}catch{storageFailed();}}
-function stop(){audioToken++;if(window.speechSynthesis)window.speechSynthesis.cancel();}
+function stop(){
+  audioToken++;
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+}
 function textEl(tag,text,cls){
   const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;
 }
@@ -107,14 +110,24 @@ function finish(list){
   return title;
 }
 function play(item,slow,status,show){
-  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function'){status.textContent='이 브라우저에서 음성을 재생할 수 없어요. 영어 문장을 보여드릴게요.';show();return;}
-  stop();const token=audioToken;const utt=new SpeechSynthesisUtterance(item.en);
-  utt.lang='en-US';utt.rate=slow?.72:.95;
-  const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>v.lang==='en-US')||voices.find(v=>v.lang.startsWith('en'));
-  if(voice)utt.voice=voice;
+  stop();const token=audioToken;
   status.textContent='';
-  utt.onerror=()=>{if(token!==audioToken)return;status.textContent='음성을 재생하지 못했어요. 기기의 영어 음성 설정을 확인해 주세요.';show();};
-  try{window.speechSynthesis.speak(utt);}catch{status.textContent='음성을 재생하지 못했어요.';show();}
+  const fail=()=>{
+    if(token!==audioToken)return;
+    status.textContent='음성 파일을 재생하지 못했어요. 다시 눌러 보거나 영어 문장을 확인해 주세요.';
+    show();
+  };
+  try{
+    const clip=new Audio('./audio/v1/'+String(item.id).padStart(2,'0')+'.mp3');
+    currentAudio=clip;
+    clip.preservesPitch=true;
+    clip.defaultPlaybackRate=slow?.75:1;
+    clip.playbackRate=clip.defaultPlaybackRate;
+    clip.onerror=fail;
+    clip.onended=()=>{if(token===audioToken)currentAudio=null;};
+    const started=clip.play();
+    if(started&&typeof started.catch==='function')started.catch(fail);
+  }catch{fail();}
 }
 function options(item, choiceIndex){
   const offsets=[0,3,6,8], g=Math.floor(item.id/10)*10, p=item.id%10;

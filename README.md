@@ -7,7 +7,7 @@
 - 한국어 뜻 고르기와 핵심 표현 해설, 오답만 다시 풀기
 - 진행 상황은 사용 중인 브라우저에만 저장됩니다. 기기 간 동기화는 없습니다.
 - 학습 날짜는 기기의 현지 날짜를 기준으로 합니다. 화면을 오래 열어두었다면 새로고침하세요.
-- 듣기는 기기·브라우저가 제공하는 영어 음성을 사용합니다. 음성을 사용할 수 없어도 문장 보기와 퀴즈는 가능합니다.
+- 듣기는 미리 생성한 미국 영어 MP3 파일을 사용합니다. 음성을 사용할 수 없어도 문장 보기와 퀴즈는 가능합니다.
 
 ## 바로 사용하기
 
@@ -17,8 +17,10 @@
 
 ## GitHub Pages에 올리기
 
-1. 별도의 GitHub 저장소를 만들고 index.html과 README.md를 저장소 최상단에 업로드합니다.
+1. 별도의 GitHub 저장소를 만들고 index.html, README.md, audio 폴더를 저장소 최상단에 업로드합니다.
 2. 저장소의 Settings → Pages에서 Deploy from a branch, main, / (root)를 선택합니다.
 3. 배포가 끝나면 Pages가 표시하는 URL에서 앱을 엽니다. 공개 Pages로 배포할 경우 사이트를 다른 사람도 열 수 있습니다.
 
-문제를 수정하거나 추가할 때는 index.html의 groups 목록을 편집합니다. 현재 앱은 주제당 10개씩 구성된 3개 주제에 맞춰 출제합니다.
+문제를 수정하거나 추가할 때는 index.html의 groups 목록과 해당 번호의 audio/v1 MP3를 함께 편집합니다. 현재 앱은 주제당 10개씩 구성된 3개 주제에 맞춰 출제합니다.
+
+미국 영어 음성: [Piper LJSpeech](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/medium)로 합성했습니다.
