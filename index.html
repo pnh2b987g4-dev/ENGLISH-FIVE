@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f7f2">
+<title>영어 한 모금 | 하루 5분 생활영어</title>
+<style>
+:root{color-scheme:light;--bg:#f8f7f2;--paper:#fffefa;--ink:#1e2f28;--sub:#53645b;--line:#e1e5db;--green:#195b41;--pale:#e9f4e9;--gold:#ffe6a8;--bad:#8c3626;--badbg:#fbeee9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;line-height:1.55}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #305ce8;outline-offset:3px}button:disabled{cursor:default}.shell{width:min(760px,100% - 36px);margin:auto}.mast{display:flex;align-items:center;justify-content:space-between;padding:22px 0}.brand{display:flex;align-items:center;gap:10px;font-weight:850}.mark{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;color:var(--green);background:var(--pale);font:700 22px Georgia,serif}.date{font-size:.83rem;color:var(--sub)}.hero{background:#163d30;color:white;border-radius:25px;padding:clamp(24px,5vw,42px);position:relative;overflow:hidden;isolation:isolate}.hero:after{content:'Aa';font:italic 700 clamp(95px,22vw,195px)/1 Georgia,serif;color:#ffffff12;position:absolute;right:1%;bottom:-18%;z-index:-1}.eyebrow{color:#cce8d4;font-size:.74rem;letter-spacing:.15em;font-weight:800;margin:0 0 9px}.hero h1{font-size:clamp(1.8rem,5.5vw,3rem);letter-spacing:-.065em;line-height:1.15;margin:0}.hero p:last-child{margin:12px 0 0;color:#d9ecdf;font-size:.93rem}.modes{display:flex;gap:8px;margin:19px 0 12px}.mode,.ghost,.audio{background:var(--paper);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 14px;font-weight:680}.mode[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}.badge{margin-left:4px;font-size:.8rem}.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 25px #273d2510}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--sub);font-size:.85rem;font-weight:680}.tag{display:inline-block;background:var(--pale);color:var(--green);border-radius:30px;padding:4px 11px}.progress{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:9px;overflow:hidden;margin:13px 0 20px;background:var(--pale)}.progress::-webkit-progress-bar{background:var(--pale)}.progress::-webkit-progress-value{background:#4d9a70}.progress::-moz-progress-bar{background:#4d9a70}.prompt{font-size:clamp(1.25rem,4vw,1.6rem);letter-spacing:-.045em;margin:0 0 6px}.hint,footer,.note{color:var(--sub);font-size:.87rem}.hint{margin:0 0 12px}.controls{display:flex;gap:7px;flex-wrap:wrap}.audio{background:var(--gold);border-color:#ecd287}.trans{font-size:1.14rem;font-weight:760;margin:12px 0;color:#243c30}.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 0}.choice{text-align:left;background:#f9faf6;border:1px solid var(--line);border-radius:11px;min-height:50px;padding:9px 11px}.choice:hover:not(:disabled){border-color:#529977;background:#f2f8ef}.choice[data-result=correct]{border-color:#80b495;background:var(--pale);color:#184e33;font-weight:720}.choice[data-result=wrong]{border-color:#d69b8d;background:var(--badbg);color:var(--bad);font-weight:720}.feedback{margin-top:13px;border-radius:11px;padding:11px 13px;background:#f1f4eb;font-size:.92rem}.feedback b{display:block}.primary{margin-top:14px;background:var(--green);color:white;border:0;border-radius:11px;padding:10px 18px;min-height:44px;font-weight:760}.stats{color:var(--green);font-weight:760}.status:empty{display:none}.status{margin:9px 0 0}.note{margin-top:14px}footer{padding:15px 0 24px}#storage:empty{display:none}[hidden]{display:none!important}@media(max-width:520px){.btns{grid-template-columns:1fr}.mast{padding:16px 0}.hero:after{bottom:-8%}}@media(prefers-reduced-motion:no-preference){button{transition:background .14s,border-color .14s}}
+</style>
+</head>
+<body>
+<header class="shell mast"><div class="brand"><span class="mark" aria-hidden="true">E</span>영어 한 모금</div><time class="date" id="date"></time></header>
+<main class="shell">
+<section class="hero" aria-labelledby="title"><p class="eyebrow">DAILY ENGLISH · 5 MIN</p><h1 id="title">하루 영어, 한 모금.</h1><p>짧은 문장을 듣고, 뜻을 고르고, 헷갈린 표현만 다시.</p></section>
+<nav class="modes" aria-label="학습 모드"><button class="mode" id="today" aria-pressed="true">오늘의 5문장</button><button class="mode" id="review" aria-pressed="false">오답 복습 <span class="badge" id="count"></span></button></nav>
+<p class="note" id="storage" role="status"></p>
+<section id="card" class="card" aria-label="학습 카드"></section>
+<footer>입문 생활영어 · 학습 기록은 이 브라우저에만 저장돼요.</footer>
+</main>
+<script>
+'use strict';
+const groups = [
+['일상', [
+['I’m on my way.', '지금 가는 중이야.', 'on my way = 가는 중'],
+['Could you say that again?', '다시 한번 말씀해 주시겠어요?', 'Could you…? = 정중하게 부탁할 때'],
+['That works for me.', '난 그걸로 괜찮아.', 'works for me = 내 일정이나 조건에 맞다'],
+['I’ll be right back.', '금방 돌아올게.', 'right back = 바로 돌아오는'],
+['It’s up to you.', '네가 정하면 돼.', 'up to you = 네 결정에 달린'],
+['Let me think about it.', '좀 생각해 볼게.', 'Let me… = 내가 …할게'],
+['I’m running late.', '나 조금 늦을 것 같아.', 'run late = 예정 시간보다 늦다'],
+['Take your time.', '천천히 해도 돼.', 'take your time = 서두르지 마'],
+['I didn’t catch that.', '잘 못 들었어요.', 'catch = 여기서는 알아듣다'],
+['Sounds good to me.', '좋은 것 같아.', 'sounds good = 제안에 동의할 때'],
+]],
+['여행', [
+['Where is the nearest station?', '가장 가까운 역은 어디예요?', 'nearest = 가장 가까운'],
+['Is this seat taken?', '이 자리 주인 있나요?', 'taken = 이미 누가 쓰고 있는'],
+['I have a reservation.', '예약했어요.', 'reservation = 예약'],
+['How long does it take to get there?', '거기까지 얼마나 걸려요?', 'How long does it take? = 얼마나 걸려요?'],
+['Can I pay by card?', '카드로 결제할 수 있나요?', 'by card = 카드로'],
+['Could you show me on the map?', '지도에서 보여주시겠어요?', 'on the map = 지도에서'],
+['Which way is the exit?', '출구가 어느 쪽인가요?', 'which way = 어느 방향'],
+['Do I need to change trains?', '기차를 갈아타야 하나요?', 'change trains = 기차를 갈아타다'],
+['Does this bus go downtown?', '이 버스 시내로 가나요?', 'downtown = 시내 중심가로'],
+['Can I leave my bag here?', '여기에 가방을 맡겨도 될까요?', 'leave my bag = 가방을 두고 가다'],
+]],
+['카페·식당', [
+['Can I get this to go?', '이거 포장해 주실 수 있나요?', 'to go = 포장으로'],
+['Can I see the menu?', '메뉴판을 볼 수 있을까요?', 'see the menu = 메뉴판을 보다'],
+['What do you recommend?', '뭘 추천하시나요?', 'recommend = 추천하다'],
+['I’ll have the same.', '저도 같은 걸로 할게요.', 'the same = 같은 것'],
+['Could we get the check, please?', '계산서 좀 주시겠어요?', 'check = 미국 식당에서 계산서'],
+['Could I have it without onions?', '양파 빼고 주실 수 있나요?', 'without onions = 양파 없이'],
+['Can we sit outside?', '밖에 앉아도 될까요?', 'outside = 밖에'],
+['Is it spicy?', '이거 매워요?', 'spicy = 매운'],
+['Can I get some more water?', '물 좀 더 주실 수 있나요?', 'some more = 조금 더'],
+['Can we pay separately?', '따로 계산할 수 있나요?', 'separately = 각자, 따로'],
+]],
+];
+const items = groups.flatMap(([tag, list], g)=>list.map(([en, ko, tip], i)=>({id:g*10+i,tag,en,ko,tip})));
+const key = 'english-five.v1';
+const $ = id=>document.getElementById(id);
+const card=$('card');
+const date = new Date();
+const today=[date.getFullYear(),date.getMonth()+1,date.getDate()].join('-');
+const dayNumber=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
+$('date').textContent = new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short'}).format(date);
+$('date').dateTime=today.split('-').map((x,i)=>i?x.padStart(2,'0'):x).join('-');
+const set = Array.from({length:5},(_,i)=>(dayNumber*5+i*7)%items.length);
+const goodId = n=>Number.isInteger(n)&&n>=0&&n<items.length;
+let storageOK=true;
+function storageFailed(){storageOK=false;$('storage').textContent='이 환경에서는 학습 기록을 저장할 수 없어요. 이 탭을 닫기 전까지는 학습할 수 있어요.';}
+function read(){
+  const fallback={day:today,answers:[],miss:[],seen:[]};
+  try{
+    const s=JSON.parse(localStorage.getItem(key)||'null');
+    if(!s||typeof s!=='object') return fallback;
+    const list=(a)=>Array.isArray(a)?[...new Set(a.filter(goodId))]:[];
+    const validAnswers=s.day===today&&Array.isArray(s.answers)?s.answers.slice(0,5):[];
+    return {day:today,answers:validAnswers.filter((a,i)=>a&&a.id===set[i]&&goodId(a.answer)),miss:list(s.miss),seen:list(s.seen)};
+  }catch(e){if(!(e instanceof SyntaxError))storageFailed();return fallback;}
+}
+let state=read(), mode='today', index=state.answers.length, selected=null, transcript=false, reviewSet=[], reviewCorrect=0, audioToken=0;
+function save(){if(!storageOK)return;try{localStorage.setItem(key,JSON.stringify(state));}catch{storageFailed();}}
+function stop(){audioToken++;if(window.speechSynthesis)window.speechSynthesis.cancel();}
+function textEl(tag,text,cls){
+  const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;
+}
+function button(text,cls,action){const el=textEl('button',text,cls);el.type='button';el.onclick=action;return el;}
+function go(next){
+  stop();mode=next;selected=null;transcript=false;reviewCorrect=0;
+  reviewSet=next==='review'?[...state.miss]:[];index=next==='review'?0:state.answers.length;render(true);
+}
+function finish(list){
+  const title=textEl('h2',mode==='today'?'오늘의 5문장 완료!':list.length?'오답 복습 완료!':state.miss.length?'복습할 시간이에요.':'지금은 복습할 오답이 없어요.','prompt');card.append(title);
+  if(mode==='today'){
+    const n=state.answers.filter(a=>a.id===a.answer).length;
+    card.append(textEl('p','정답 '+n+' / '+list.length+'  ·  지금까지 만난 문장 '+state.seen.length+' / '+items.length,'stats'));
+    card.append(textEl('p','매일 다른 5문장으로 바뀌어요. 틀린 문장은 오답 복습에 남아요.','hint'));
+    if(state.miss.length)card.append(button('오답 '+state.miss.length+'개 복습하기','primary',()=>go('review')));
+  }else{
+    if(list.length)card.append(textEl('p','이번에 맞힌 문장 '+reviewCorrect+'개 · 남은 오답 '+state.miss.length+'개','stats'));
+    card.append(button(state.miss.length?'남은 오답 다시 풀기':'오늘의 5문장으로','primary',()=>go(state.miss.length?'review':'today')));
+  }
+  return title;
+}
+function play(item,slow,status,show){
+  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function'){status.textContent='이 브라우저에서 음성을 재생할 수 없어요. 영어 문장을 보여드릴게요.';show();return;}
+  stop();const token=audioToken;const utt=new SpeechSynthesisUtterance(item.en);
+  utt.lang='en-US';utt.rate=slow?.72:.95;
+  const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>v.lang==='en-US')||voices.find(v=>v.lang.startsWith('en'));
+  if(voice)utt.voice=voice;
+  status.textContent='';
+  utt.onerror=()=>{if(token!==audioToken)return;status.textContent='음성을 재생하지 못했어요. 기기의 영어 음성 설정을 확인해 주세요.';show();};
+  try{window.speechSynthesis.speak(utt);}catch{status.textContent='음성을 재생하지 못했어요.';show();}
+}
+function options(item, choiceIndex){
+  const offsets=[0,3,6,8], g=Math.floor(item.id/10)*10, p=item.id%10;
+  const list=offsets.map(n=>items[g+(p+n)%10]);const rotate=(item.id+choiceIndex+dayNumber)%4;
+  return list.slice(rotate).concat(list.slice(0,rotate));
+}
+function answer(item,answer){
+  if(selected!==null)return;
+  selected=answer.id;
+  if(!state.seen.includes(item.id))state.seen.push(item.id);
+  if(item.id!==answer.id&&!state.miss.includes(item.id))state.miss.push(item.id);
+  if(mode==='review'&&item.id===answer.id){state.miss=state.miss.filter(id=>id!==item.id);reviewCorrect++;}
+  if(mode==='today')state.answers.push({id:item.id,answer:answer.id});
+  save();render(true);
+}
+function render(focus=false){
+  $('today').setAttribute('aria-pressed',String(mode==='today'));$('review').setAttribute('aria-pressed',String(mode==='review'));
+  $('count').textContent=state.miss.length;
+  const list=mode==='today'?set:reviewSet;const item=items[list[index]];
+  card.replaceChildren();
+  if(!item){const h=finish(list);if(focus){h.tabIndex=-1;h.focus();}return;}
+  const top=textEl('div','','top');top.append(textEl('span',item.tag,'tag'),textEl('span',(index+1)+' / '+list.length+' 문장'));
+  const bar=document.createElement('progress');bar.className='progress';bar.max=list.length;bar.value=index+(selected!==null?1:0);bar.setAttribute('aria-label','학습 진행');
+  const title=textEl('h2','듣고 알맞은 뜻을 고르세요.','prompt'), hint=textEl('p','잘 안 들리면 속도를 낮추거나 영어 문장을 열어보세요.','hint');
+  const controls=textEl('div','','controls');const status=textEl('p','','hint status');status.setAttribute('role','status');
+  const line=textEl('p',item.en,'trans');line.lang='en';line.id='transcript';line.hidden=!(transcript||selected!==null);
+  let showBtn;
+  function toggle(value){transcript=value;line.hidden=!(value||selected!==null);if(showBtn){showBtn.textContent=value?'문장 숨기기':'문장 보기';showBtn.setAttribute('aria-expanded',String(value));}}
+  controls.append(button('▶ 듣기','audio',()=>play(item,false,status,()=>toggle(true))),button('천천히 듣기','ghost',()=>play(item,true,status,()=>toggle(true))));
+  if(selected===null){showBtn=button('문장 보기','ghost',()=>toggle(!transcript));showBtn.setAttribute('aria-controls','transcript');controls.append(showBtn);toggle(transcript);}
+  const choices=textEl('div','','btns');
+  for(const a of options(item,index)){
+    const b=button(a.ko,'choice',()=>answer(item,a));
+    if(selected!==null){
+      b.disabled=true;if(a.id===item.id){b.dataset.result='correct';b.textContent='✓ '+a.ko;}else if(a.id===selected){b.dataset.result='wrong';b.textContent='✕ '+a.ko;}
+    }
+    choices.append(b);
+  }
+  card.append(top,bar,title,hint,controls,status,line,choices);
+  let focusTarget=title;
+  if(selected!==null){
+    const feedback=textEl('div','','feedback');
+    feedback.append(textEl('b',selected===item.id?'정답이에요!':'정답: '+item.ko),textEl('span',item.tip));card.append(feedback);
+    card.append(button(index+1<list.length?'다음 문장':'결과 보기','primary',()=>{stop();index++;selected=null;transcript=false;render(true);}));
+    focusTarget=feedback;
+  }
+  if(focus){focusTarget.tabIndex=-1;focusTarget.focus();}
+}
+render();
+</script>
+</body>
+</html>
